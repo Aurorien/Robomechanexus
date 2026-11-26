@@ -30,8 +30,8 @@ export async function createChip(req, res, next) {
 
 export async function deleteChip(req, res, next) {
   try {
-    const chipId = parseInt(req.params.id, 10);
-    const result = await chipService.deleteChip(chipId);
+    // Already validated and converted to a Number by validate(chipIdSchema, 'params')
+    const result = await chipService.deleteChip(req.params.id);
     
     res.status(200).json(result);
   } catch (error) {
