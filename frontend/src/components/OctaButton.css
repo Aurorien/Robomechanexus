@@ -1,17 +1,38 @@
 .nav-button {
-  position: relative;
-  background: none;
-  border: none;
+  display: inline-block;
+  line-height: 0; /* no extra space below the inline SVG */
   cursor: pointer;
-  padding: 0;
+  border-radius: 8px;
+}
+
+.nav-button:focus {
   outline: none;
 }
 
+/* Keyboard focus only; mouse clicks don't leave a ring behind */
+.nav-button:focus-visible {
+  outline: 3px solid var(--turquoise);
+  outline-offset: 2px;
+}
+
+/* SVG paint colours live here (not in attributes) so CSS variables resolve */
+.glow-flood {
+  flood-color: var(--blue-gradient);
+  flood-opacity: 0.5;
+}
+
+.stop-dark {
+  stop-color: var(--blue-dark);
+}
+
+.stop-dark-2 {
+  stop-color: var(--blue-dark-2);
+}
+
+/* fill and filter are set as attributes in OctaButton.tsx (unique ids) */
 .octagon-outer {
-  fill: url(#buttonFill);
   stroke: var(--blue-grey);
   stroke-width: 3;
-  filter: url(#insetGlow);
   transition: stroke 0.3s ease;
 }
 
@@ -20,10 +41,7 @@
   stroke: var(--turquoise-dark);
   stroke-width: 1;
   opacity: 0.7;
-  filter: url(#insetGlow);
   transition: stroke 0.3s ease, opacity 0.3s ease;
-  color: var(--panel-bg);
-  color: var(--blue-dark);
 }
 
 .button-text {
@@ -35,21 +53,24 @@
   transition: fill 0.3s ease;
 }
 
-.nav-button:hover .octagon-outer {
+.nav-button:hover .octagon-outer,
+.nav-button:focus-visible .octagon-outer {
   stroke: var(--panel-bg);
 }
 
-.nav-button:hover .octagon-inner {
+.nav-button:hover .octagon-inner,
+.nav-button:focus-visible .octagon-inner {
   stroke: var(--turquoise-dark);
   opacity: 0.9;
 }
 
-.nav-button:hover .button-text {
+.nav-button:hover .button-text,
+.nav-button:focus-visible .button-text {
   fill: var(--text-light);
 }
 
 @media (forced-colors: active) {
-  .nav-button:focus {
+  .nav-button:focus-visible {
     outline: 3px solid CanvasText;
   }
 }

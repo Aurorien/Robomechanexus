@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Link } from "react-router-dom";
 import "./OctaButton.css";
 
@@ -7,8 +8,15 @@ interface OctaButtonProps {
 }
 
 function OctaButton({ text, linkPath }: OctaButtonProps) {
+  // Unique per instance so multiple buttons don't share (and fight over)
+  // the same SVG gradient/filter. useId() returns e.g. ":r0:"; strip the
+  // colons so the id is safe inside url(#...).
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const glowId = `insetGlow-${uid}`;
+  const fillId = `buttonFill-${uid}`;
+
   return (
-    <button className="nav-button" aria-label={text} role="button" tabIndex={0}>
+    <Link to={linkPath} className="nav-button" aria-label={text}>
       <svg
         width="120"
         height="70"
@@ -18,7 +26,7 @@ function OctaButton({ text, linkPath }: OctaButtonProps) {
         focusable="false"
       >
         <defs>
-          <filter id="insetGlow">
+          <filter id={glowId}>
             <feOffset dx="0" dy="0" result="offsetblur" />
             <feGaussianBlur stdDeviation="5" result="blur" />
             <feComposite
@@ -27,11 +35,9 @@ function OctaButton({ text, linkPath }: OctaButtonProps) {
               operator="out"
               result="shadowDiff"
             />
-            <feFlood
-              flood-color="var(--blue-gradient)"
-              flood-opacity="0.5"
-              result="glowColor"
-            />
+            {/* Colour set in CSS (.glow-flood): CSS variables don't work
+                reliably in SVG presentation attributes. */}
+            <feFlood className="glow-flood" result="glowColor" />
             <feComposite
               in="glowColor"
               in2="shadowDiff"
@@ -42,34 +48,37 @@ function OctaButton({ text, linkPath }: OctaButtonProps) {
           </filter>
 
           <radialGradient
-            id="buttonFill"
+            id={fillId}
             cx="50%"
             cy="50%"
             r="100%"
             fx="50%"
             fy="50%"
           >
-            <stop offset="0%" stopColor="var(--blue-dark)" />
-            <stop offset="80%" stopColor="var(--blue-dark)" />
-            <stop offset="100%" stopColor="var(--blue-dark-2)" />
+            <stop offset="0%" className="stop-dark" />
+            <stop offset="80%" className="stop-dark" />
+            <stop offset="100%" className="stop-dark-2" />
           </radialGradient>
         </defs>
 
         <polygon
           points="25,5 95,5 115,35 95,65 25,65 5,35"
           className="octagon-outer"
+          fill={`url(#${fillId})`}
+          filter={`url(#${glowId})`}
         />
 
         <polygon
           points="30,10 90,10 105,35 90,60 30,60 15,35"
           className="octagon-inner"
+          filter={`url(#${glowId})`}
         />
 
         <text x="61" y="37" className="button-text">
-          <Link to={linkPath}>{text}</Link>
+          {text}
         </text>
       </svg>
-    </button>
+    </Link>
   );
 }
 
