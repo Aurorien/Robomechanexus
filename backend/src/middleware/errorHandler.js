@@ -6,6 +6,8 @@ export function errorHandler(err, req, res, next) {
     name: err.name,
     message: err.message,
     stack: err.stack,
+    originalError: err.originalError?.message,
+    originalStack: err.originalError?.stack,
     path: req.path,
     method: req.method,
     timestamp: new Date().toISOString()

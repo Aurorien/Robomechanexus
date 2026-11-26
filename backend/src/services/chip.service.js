@@ -14,8 +14,8 @@ export async function getAllChips() {
   }
 }
 
-export async function createChipWithType(chipData) {
-  const { name, use, type } = chipData;
+export async function createChipWithType(input) {
+  const { name, use, type } = input;
 
   // Validate input
   if (!name || !use || !type) {
